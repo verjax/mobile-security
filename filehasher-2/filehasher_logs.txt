@@ -1,0 +1,6 @@
+--------- beginning of main
+09-21 16:15:09.060  6679  6679 I MOBIOTSEC: /data/YM3oPnYG.dat
+09-21 16:15:09.688  6746  6746 I MOBIOTSEC: Dat: content://com.example.victimapp.fileprovider/data/YM3oPnYG.dat
+09-21 16:15:09.706  6746  6746 I MOBIOTSEC: Hash String: YXIGwdxJwMcaNSMOYQz
+09-21 16:15:09.725  6746  6746 I MOBIOTSEC: Hash SHA256: a592816cedf1d57ea9228d7ba1145256d4d9764efc78b70bcc58b5b4922f305c
+09-21 16:15:09.780  6679  6679 I MOBIOTSEC: Good job! The expected hash and the received hash match! The flag is FLAG{piger_ipse_sibi_obstat}

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/tv_network_response"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/network_responses_will_appear_here"
+            android:textSize="16sp"
+            android:layout_marginBottom="24dp"
+            android:scrollbars="vertical"
+            android:padding="8dp"
+            android:background="#EEEEEE" />
+
+        <Button
+            android:id="@+id/btn_http_request"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/make_http_request"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btn_https_request"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/make_https_request"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btn_unsafe_request"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/make_unsafe_request"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btn_post_data"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/post_sensitive_data"
+            android:layout_marginBottom="16dp" />
+
+    </LinearLayout>
+</ScrollView>

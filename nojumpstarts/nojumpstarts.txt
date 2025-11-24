@@ -1,0 +1,6 @@
+--------- beginning of main
+09-21 21:11:47.039 11317 11317 I MOBIOTSEC: onCreate
+09-21 21:11:47.042 11317 11317 I MOBIOTSEC: onStart
+09-21 21:11:47.197 11203 11203 E MOBIOTSEC: flag set correctly: FLAG{virtus_unita_fortior}
+09-21 21:11:47.197 11203 11203 I MOBIOTSEC: onStart
+09-21 21:11:47.325 11317 11317 I MOBIOTSEC: Sent malicious intent

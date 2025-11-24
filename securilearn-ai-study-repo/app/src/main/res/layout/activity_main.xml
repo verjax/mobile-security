@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/securilearn_mobile_security_lab"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:layout_marginBottom="32dp"/>
+
+    <Button
+        android:id="@+id/btn_permissions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/permission_system_demo"
+        android:layout_marginBottom="16dp"/>
+
+    <Button
+        android:id="@+id/btn_components"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/component_communication"
+        android:layout_marginBottom="16dp"/>
+
+    <Button
+        android:id="@+id/btn_data_storage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/data_storage_security"
+        android:layout_marginBottom="16dp"/>
+
+    <Button
+        android:id="@+id/btn_network"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/network_security"
+        android:layout_marginBottom="16dp"/>
+
+</LinearLayout>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/tv_storage_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/storage_status_will_appear_here"
+            android:textSize="16sp"
+            android:layout_marginBottom="24dp" />
+
+        <Button
+            android:id="@+id/btn_internal_storage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/demonstrate_internal_storage"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btn_external_storage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/demonstrate_external_storage"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btn_shared_prefs"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/demonstrate_shared_preferences"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btn_unsafe_storage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/demonstrate_unsafe_storage"
+            android:layout_marginBottom="16dp" />
+
+    </LinearLayout>
+</ScrollView>

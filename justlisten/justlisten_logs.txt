@@ -1,0 +1,5 @@
+--------- beginning of main
+09-21 20:04:17.395 10899 10899 E MOBIOTSEC: victimapp:: onCreate
+09-21 20:04:17.422 10899 10899 E MOBIOTSEC: victimapp:: setting the flag
+09-21 20:04:17.423 10899 10899 E MOBIOTSEC: victimapp:: broadcasting the flag
+09-21 20:04:17.440 10854 10854 I MOBIOTSEC: FLAG{carpe_diem}

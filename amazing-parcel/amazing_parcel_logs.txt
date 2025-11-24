@@ -1,0 +1,4 @@
+--------- beginning of main
+09-22 22:15:34.709  3979  3979 I MOBIOTSEC: got your package
+09-22 22:15:34.710  3979  3979 I MOBIOTSEC: package is here
+09-22 22:15:35.031  3979  3979 I MOBIOTSEC: some very important secrets may be kept in this hidden secret activity, too bad its completely unreachable to you ;)
