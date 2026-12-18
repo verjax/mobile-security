@@ -1,60 +1,62 @@
-# Challenge: Filehasher 1
+# Challenge: Filehasher (attempt 1)
 
-This challenge is focused on identifying insecure logging within an Android application. The goal is to find a flag that the application leaks through Android's logging system (`logcat`) upon startup.
+Course: Mobile Security (MOBIOTSEC challenges), University of Padua, 2024-25.
 
-## Vulnerability Category
+`filehasher-1` and [`filehasher-2`](../filehasher-2/) are two solution apps for the **same** challenge. Both logs show the victim working on the same file (`/data/YM3oPnYG.dat`) on the same day. This first version did not get the flag; [filehasher-2](../filehasher-2/) did.
 
-*   **Insecure Data Storage:** Leaking sensitive data via logs.
-*   **Reverse Engineering:** Analyzing the APK to understand its behavior.
+## The challenge
 
-## Tools Used
+The victim app (`com.example.victimapp`) sends an implicit intent with:
+- action `com.mobiotsec.intent.action.HASHFILE`
+- MIME type `text/plain`
+- a `content://` URI to one of its own files, exposed through its FileProvider
 
-*   **`adb`**: To install the APK and view logs (`logcat`).
-*   **`jadx-gui` or `apktool`**: To decompile and analyze the APK's source code.
-*   **Android Emulator or Device**: To run the application.
+It waits for a result. If the returned `hash` extra matches the SHA-256 of the file, the victim logs the flag. So the task is to write an app that becomes the handler for that intent and computes the right hash.
 
-## Analysis & Walkthrough
+## Solution in this folder
 
-### 1. Initial Hypothesis
+[`FileHasher.java`](app/src/main/java/com/example/maliciousapp/FileHasher.java) is an exported activity whose intent filter matches `HASHFILE` + `text/plain` (see [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml)). In `onStart()` it:
+1. reads `getIntent().getData()`, the victim's content URI
+2. opens it with `getContentResolver().openInputStream(uri)`. The victim grants read access through the FileProvider URI, so no storage permission is needed.
+3. computes the SHA-256 of the content and hex-encodes it
+4. returns it with `setResult(RESULT_OK, new Intent().putExtra("hash", hash))` and calls `finish()`
 
-The provided `filehasher_checker.py` script installs and runs the `victim.apk`, and then immediately captures logs using `adb logcat -s MOBIOTSEC`. This strongly suggests that the application is logging sensitive information, tagged with "MOBIOTSEC", at startup.
+The checker ([`filehasher_checker.py`](filehasher_checker.py)) installs the victim and this app, starts the victim, and saves `adb logcat -s MOBIOTSEC` for 3 seconds.
 
-### 2. Static Analysis
+## Evidence
 
-*(This is where you would describe your findings from decompiling the APK.)*
+[`filehasher_logs.txt`](filehasher_logs.txt), the complete output of this run:
 
-1.  Decompile the `victim.apk` using `jadx-gui`.
-2.  Search for the string "MOBIOTSEC" to locate where the logging occurs in the source code.
-3.  Analyze the code block where the logging happens. What information is being logged? Is it a hardcoded string, or is it the result of some computation?
-4.  Examine the `AndroidManifest.xml` for any unusual permissions or components, although for insecure logging, this is often not required.
+```
+09-21 12:18:35.686  9412  9412 I MOBIOTSEC: /data/YM3oPnYG.dat
+```
 
-### 3. Dynamic Analysis & Solution
+Only the victim's first log line appears. None of `FileHasher`'s own `Dat:` / `Hash …` lines were logged, so in this run the victim's intent never reached (or never started) this activity.
 
-*(This is where you would describe the steps to get the flag.)*
+## Result
 
-1.  Install the `victim.apk` on an Android emulator or device:
-    ```bash
-    adb install victim.apk
-    ```
-2.  Start monitoring the logs, filtering for the "MOBIOTSEC" tag:
-    ```bash
-    adb logcat -s MOBIOTSEC
-    ```
-3.  Launch the application either manually from the device's launcher or via `adb`:
-    ```bash
-    adb shell am start -n <package_name>/<main_activity_name>
-    ```
-    *(You can find the package name and main activity from the static analysis step).*
-4.  Observe the output in the `logcat` terminal. The flag should be printed there.
+No flag in this attempt. The working version is [filehasher-2](../filehasher-2/).
 
-### 4. The Flag
+What changed between the two versions (from the code):
+- `FileHasher` extends `AppCompatActivity` and calls `EdgeToEdge`/`setContentView` on a layout. `HashMe` in filehasher-2 extends plain `android.app.Activity` with no UI.
+- `FileHasher` returns a result only inside `if (fileUri != null)`. `HashMe` always returns one.
+- The manifest declares the activity with a relative name (`.FileHasher`). filehasher-2 uses the fully qualified name and an explicit `package` attribute.
 
-*(You would place the discovered flag here.)*
+Which of these caused the failure was not recorded (see open questions).
 
-## Mitigation
+## Note on the hash
 
-Leaking sensitive information to logs is a common security vulnerability. In a production application, developers should ensure that no sensitive data (passwords, API keys, personal user data, etc.) is ever printed to public logs.
+Both versions read the file with `BufferedReader.readLine()` and append lines **without** newlines, then hash the result. That only matches the victim's hash because this file is a single line (`YXIGwdxJwMcaNSMOYQz` in the filehasher-2 log). For multi-line files, hash the raw bytes instead.
 
-*   Use Android's `BuildConfig.DEBUG` flag to ensure logging only occurs in debug builds.
-*   Sanitize all data before logging.
-*   Implement a robust logging policy that defines what can and cannot be logged.
+## Mitigation (victim side)
+
+- Don't send sensitive work to **implicit** intents. Any installed app can register a matching filter, and the user or the system may route the intent to it. Use an explicit component, or check the resolving package's signature before sending.
+- Grant URI permissions as narrowly as possible (`FLAG_GRANT_READ_URI_PERMISSION` on one URI, never a whole provider path).
+
+## Detection note
+
+On a managed fleet, an app that declares an intent filter for another vendor's custom action (`com.mobiotsec.intent.action.HASHFILE`) is an intent-interception indicator. You can spot it statically from the APK manifest at app-vetting time.
+
+## Open questions
+
+- What made attempt 1 fail? Was the activity never chosen, or did it crash? Was there a logcat run without the `-s MOBIOTSEC` filter?

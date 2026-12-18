@@ -4,14 +4,16 @@ This repository contains a collection of Capture The Flag (CTF) challenges from 
 
 ## CTF Challenges
 
-Here is a list of the completed challenges:
+Each solution is a small "malicious" Android app that attacks a provided victim app. The proof is the `MOBIOTSEC` logcat output captured by the course checker script in each folder.
 
-*   [**Filehasher 1**](./filehasher-1/): A challenge focused on reverse engineering and analyzing hashing mechanisms in an Android application.
-*   [**Filehasher 2**](./filehasher-2/): A second, distinct challenge involving file hashing, requiring a different approach.
-*   [**Amazing Parcel**](./amazing-parcel/): A challenge focused on exploiting vulnerabilities in Android's Parcelable serialization.
-*   [**Joke Provider**](./jokeprovider/): A challenge centered on finding and exploiting vulnerabilities in an Android Content Provider.
-*   [**Just Listen**](./justlisten/): A challenge involving the analysis of insecure data exposure, likely through logging or broadcast receivers.
-*   [**No Jumpstarts**](./nojumpstarts/): A challenge related to preventing or analyzing unauthorized activity/component startups.
+| Challenge | Vulnerability | Technique used | Result in saved log |
+|---|---|---|---|
+| [Filehasher (attempt 1)](./filehasher-1/) | Sensitive work sent to an implicit intent | Register for `HASHFILE` and return a SHA-256 | No flag (activity never ran) |
+| [Filehasher (working)](./filehasher-2/) | Same | Same, fixed handler activity | Flag captured |
+| [Amazing Parcel](./amazing-parcel/) | Intent redirection through a `Parcelable` (confused deputy) | Craft an `AmazingPackage` that makes the victim open its non-exported `SecretActivity` | Secret activity reached; no flag logged |
+| [Joke Provider](./jokeprovider/) | Readable `ContentProvider` | Dump the `joke` table and join the rows by author `elosiouk` | Flag captured |
+| [Just Listen](./justlisten/) | Secret sent in an implicit broadcast, encrypted with a hard-coded key | Runtime receiver plus AES/ECB decryption with the recovered key | Flag captured |
+| [No Jumpstarts](./nojumpstarts/) | RSA signing key hard-coded in the APK, exported internal activities | Forge `authmsg`/`authsign` and jump straight to activity `C` | Not proven by the saved log |
 
 ## Additional Resources
 

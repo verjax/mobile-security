@@ -1,70 +1,51 @@
 # Challenge: Joke Provider
 
-This challenge focuses on vulnerabilities within Android's `ContentProvider` component. The objective is to query a `ContentProvider` in the victim application and exploit a vulnerability to extract a hidden flag.
+Course: Mobile Security (MOBIOTSEC challenges), University of Padua, 2024-25.
 
-## Vulnerability Category
+## The challenge
 
-*   **Insecure `ContentProvider`:** Exposing data or functionality insecurely to other applications.
-*   **SQL Injection:** A likely vector, where the provider's query method is vulnerable to injection in its selection parameters.
-*   **Path Traversal:** A possible vector if the provider is used for accessing files.
-*   **Reverse Engineering:** Analyzing the victim APK to discover the provider's URI and structure.
+The victim app has a `ContentProvider` with authority `com.example.victimapp.MyProvider` and a `joke` table with `author` and `joke` columns. The flag is split into pieces stored as the jokes whose author is `elosiouk`, hidden among random rows.
 
-## Tools Used
+## Solution
 
-*   **`adb`**: To install APKs and view logs.
-*   **`jadx-gui` or `apktool`**: To decompile the victim APK.
-*   **`drozer`**: An excellent tool for interacting with and exploiting content providers from the command line.
-*   **Android Studio**: To build a malicious client app to query the provider.
+[`MainActivity.java`](app/src/main/java/com/example/myapplication/MainActivity.java):
+1. Queries `content://com.example.victimapp.MyProvider/joke` with projection `{ "author", "joke" }` and no selection, so it gets every row.
+2. Logs every row, and appends `joke` to a `StringBuilder` when `author.equals("elosiouk")`.
+3. Logs the concatenated result as `Flag: …`.
 
-## Analysis & Walkthrough
+Before querying, the app also logs its own signing certificate's `hashCode()` (`GET_SIGNING_CERTIFICATES`). The source doesn't say why; see open questions.
 
-### 1. Initial Hypothesis
+The folder also holds `victim-signed.apk.idsig`, an APK Signature Scheme v4 file that `apksigner` produces when it signs an APK. It suggests the victim APK was re-signed locally.
 
-The checker script installs and runs both a victim and a malicious app, with the name "jokeprovider" pointing directly to a `ContentProvider` vulnerability. The malicious app likely queries the victim's provider, extracts the flag, and logs it.
+## Evidence
 
-### 2. Static Analysis
+[`jokeprovider_logs.txt`](jokeprovider_logs.txt) has 149 lines. Excerpt:
 
-*(This is where you would describe your findings from decompiling the victim APK.)*
+```
+09-22 15:59:25.607 I MOBIOTSEC: Signature hashcode malicious: -277588092
+09-22 15:59:25.608 I MOBIOTSEC: Cursor Query Start
+09-22 15:59:25.630 I MOBIOTSEC: Cursor Query Done
+09-22 15:59:25.631 I MOBIOTSEC: Author: 0NoHtE
+09-22 15:59:25.631 I MOBIOTSEC: Joke: mgSehB
+...
+09-22 15:59:25.651 I MOBIOTSEC: Author: elosiouk
+...
+09-22 15:59:25.658 I MOBIOTSEC: Flag: FLAG{Homo_faber_fortunae_suae}
+```
 
-1.  Decompile `victim.apk` and inspect the `AndroidManifest.xml`. Find the `<provider>` tag to identify its `android:authorities` (the content URI) and the implementing class name. Note if it is `android:exported="true"`.
-2.  Analyze the provider's class. Pay close attention to the `query()` method.
-3.  Look for how the `selection`, `selectionArgs`, and `projection` parameters are used. If they are concatenated directly into a raw SQL query string, the provider is likely vulnerable to SQL injection.
-4.  If the provider handles file URIs, check for path traversal vulnerabilities where parts of the URI could be manipulated with `../` to access unintended files.
+## Flag
 
-### 3. Dynamic Analysis & Solution
+`FLAG{Homo_faber_fortunae_suae}`
 
-*(This is where you would describe the steps to get the flag.)*
+## Mitigation (victim side)
 
-You can use `drozer` or a custom-built malicious app for this.
+- Set `android:exported="false"` on providers that don't need to be shared. If one must be shared, require a `signature`-level `readPermission`.
+- Don't store secrets in a shared table where filtering by author is the only "protection". Anyone who can query the table can read every row.
 
-**Using `drozer`:**
+## Detection note
 
-1.  Install `drozer` and the `victim.apk` on a device.
-2.  Find information about the provider:
-    ```bash
-    dz> run app.provider.info -a <package_name>
-    ```
-3.  Attempt to query the provider. If it's vulnerable to SQL injection, you can use a malicious selection string like `' OR 1=1 --`:
-    ```bash
-    dz> run app.provider.query <content_uri> --selection "' OR 1=1 --"
-    ```
-    *(You would craft the injection string to dump the contents of the table containing the flag).*
+ContentProvider reads leave no trace by default. A provider that serves sensitive data should log or rate-limit `query()` calls by `Binder.getCallingUid()`. A single full-table dump by an unfamiliar UID is the signal.
 
-**Using a Malicious App:**
+## Open questions
 
-1.  In a new Android project, get a `ContentResolver` instance.
-2.  Use `getContentResolver().query()` to interact with the victim provider's URI.
-3.  Provide a malicious `selection` parameter to perform an SQL injection attack.
-4.  Iterate through the returned `Cursor` to find the flag.
-5.  Log the flag with the "MOBIOTSEC" tag so the checker script can see it.
-
-### 4. The Flag
-
-*(You would place the discovered flag here.)*
-
-## Mitigation
-
-*   **Never use raw SQL queries.** Always use parameterized queries where user input is passed via the `selectionArgs` array. The Android framework will then safely bind the values, preventing injection.
-*   **Enforce Permissions:** Protect your provider with custom read/write permissions (`android:readPermission`, `android:writePermission`).
-*   **Validate URIs:** If serving files, canonicalize and validate all incoming URIs to prevent path traversal.
-*   **Don't export providers** if they are not meant for public use (`android:exported="false"`).
+- Was the victim's provider protected by a signature permission, and is that why the victim was re-signed (`victim-signed.apk.idsig`) and the signature hash logged? Or did the query work without that?

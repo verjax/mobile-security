@@ -1,58 +1,53 @@
-# Challenge: Filehasher 2
+# Challenge: Filehasher (working solution)
 
-This is the second challenge focused on insecure logging. While the methodology is similar to the first, the underlying application code is different, requiring a separate analysis to find the flag. The goal is to find the flag that the application leaks via Android's logging system (`logcat`).
+Course: Mobile Security (MOBIOTSEC challenges), University of Padua, 2024-25.
 
-## Vulnerability Category
+This is the working solution to the Filehasher challenge described in [filehasher-1](../filehasher-1/README.md#the-challenge). In short, the victim app sends an implicit `com.mobiotsec.intent.action.HASHFILE` intent (`text/plain`) with a FileProvider `content://` URI, and logs the flag if the returned `hash` extra equals the file's SHA-256.
 
-*   **Insecure Data Storage:** Leaking sensitive data via logs.
-*   **Reverse Engineering:** Analyzing the APK to understand its behavior.
+## Solution
 
-## Tools Used
+[`HashMe.java`](app/src/main/java/com/example/maliciousapp/HashMe.java) is an exported activity that extends `android.app.Activity` and has no layout. It is registered for the victim's action and MIME type in [`AndroidManifest.xml`](app/src/main/AndroidManifest.xml):
 
-*   **`adb`**: To install the APK and view logs (`logcat`).
-*   **`jadx-gui` or `apktool`**: To decompile and analyze the APK's source code.
-*   **Android Emulator or Device**: To run the application.
+```xml
+<activity android:name="com.example.maliciousapp.HashMe" android:exported="true">
+    <intent-filter>
+        <action android:name="com.mobiotsec.intent.action.HASHFILE" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <data android:mimeType="text/plain"/>
+    </intent-filter>
+</activity>
+```
 
-## Analysis & Walkthrough
+In `onStart()` it reads the URI from the intent and opens it through `ContentResolver`. It then SHA-256-hashes the content, puts the hex digest in the `hash` extra of the result intent, and finishes with `RESULT_OK`.
 
-### 1. Initial Hypothesis
+## Evidence
 
-The provided `filehasher_checker.py` script is identical to the one from the first challenge. It installs and runs the `victim.apk`, then captures logs using `adb logcat -s MOBIOTSEC`. This confirms the vulnerability is related to insecure logging.
+[`filehasher_logs.txt`](filehasher_logs.txt). PID 6679 is the victim and PID 6746 is `HashMe`:
 
-### 2. Static Analysis
+```
+09-21 16:15:09.060  6679 I MOBIOTSEC: /data/YM3oPnYG.dat
+09-21 16:15:09.688  6746 I MOBIOTSEC: Dat: content://com.example.victimapp.fileprovider/data/YM3oPnYG.dat
+09-21 16:15:09.706  6746 I MOBIOTSEC: Hash String: YXIGwdxJwMcaNSMOYQz
+09-21 16:15:09.725  6746 I MOBIOTSEC: Hash SHA256: a592816cedf1d57ea9228d7ba1145256d4d9764efc78b70bcc58b5b4922f305c
+09-21 16:15:09.780  6679 I MOBIOTSEC: Good job! The expected hash and the received hash match! The flag is FLAG{piger_ipse_sibi_obstat}
+```
 
-*(This is where you would describe your findings from decompiling this specific APK.)*
+## Flag
 
-1.  Decompile the `victim.apk` for this challenge using `jadx-gui`.
-2.  Search for the string "MOBIOTSEC" to locate the logging code.
-3.  Analyze the code. How does it differ from the first challenge? Is the flag generated differently?
+`FLAG{piger_ipse_sibi_obstat}`
 
-### 3. Dynamic Analysis & Solution
+## What made it work
 
-*(This is where you would describe the steps to get the flag.)*
+Compared with [attempt 1](../filehasher-1/), this version:
+- uses a plain `Activity` with no UI work, instead of `AppCompatActivity` with `EdgeToEdge`
+- always returns a result
+- declares the activity by its fully qualified name
 
-1.  Install this challenge's `victim.apk`:
-    ```bash
-    adb install victim.apk
-    ```
-2.  Monitor the logs for the "MOBIOTSEC" tag:
-    ```bash
-    adb logcat -s MOBIOTSEC
-    ```
-3.  Launch the application:
-    ```bash
-    adb shell am start -n <package_name>/<main_activity_name>
-    ```
-4.  Observe the output in `logcat` to find the flag.
+The logs prove only that this version worked. They don't show which of these changes was the fix.
 
-### 4. The Flag
+## Mitigation and detection
 
-*(You would place the discovered flag for this specific challenge here.)*
+See [filehasher-1](../filehasher-1/README.md#mitigation-victim-side).
 
-## Mitigation
-
-The mitigation for this vulnerability is the same as for the first challenge. Sensitive information should never be sent to production logs.
-
-*   Use `BuildConfig.DEBUG` to ensure logging only occurs in debug builds.
-*   Sanitize all data before logging.
-*   Implement a robust logging policy.
+- Victims should use explicit intents, or check the signature of the app that handles them.
+- Defenders can flag third-party apps that declare filters for other vendors' custom actions.
